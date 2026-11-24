@@ -1,143 +1,158 @@
-// FSM UART TX
-
-module mFSM
-	#(
-		parameter BAUDRATE = 9600,
-	)
-	(
-		input 	iClk,
-		input 	nRst,
-		input		iEnable,
-		input		iHit,
-		input		iTXSEND,
-		input		iShiftCount,
-		output	oSerialShift,
-		output	oLoadParallel,
-		output	
-	);
+module mFSM_TxUART
+#(
+	parameter 	DATA_FRAME 		= 8'd10,
+	parameter 	DATA_WIDTH 		= 8'h8, 	//only the DATA
+	parameter	PARITY_EN		= 1'b1	//	1 = Include parity, 0 = parity off.
+)
+(
+	input 				iClk,
+	input 				inRst,
+	input					iEnable,
+	input					iHit,
+	input					inTXSEND,		//activeLow
+	input			[3:0]	iShiftCount,	//MAX 4bits (16data)
+	
+	output reg			orSerialShift,
+	output reg			orLoadParallel,
+	output reg			orEnCnt,
+	output reg			ornRstCnt
+);
 //********************************************************************
-//                    		Includes section
+//        		      	Include section
 //********************************************************************
-	parameter stIdle 			= 4'h0;
-	parameter stLoadData 	= 4'h1;
-	parameter stSendStart 	= 4'h2;
-	parameter stWait 			= 4'h3;
-	parameter stShift			= 4'h4;
-	parameter stSendParity	= 4'h5;
+	
+	
 //********************************************************************
-//                    		defines section
+//                    	defines section
+//								 local param
 //********************************************************************
+	localparam [2:0] 		IDLE        	= 3'd0;
+	localparam [2:0] 		LOAD_DATA   	= 3'd1;
+	localparam [2:0] 		SEND_START  	= 3'd2;
+	localparam [2:0] 		SHIFT_DATA  	= 3'd3;
+	localparam [2:0] 		SEND_PARITY 	= 3'd4;
+	localparam [2:0] 		SEND_STOP   	= 3'd5;
+	localparam integer 	LAST_BIT_IDX 	= (DATA_FRAME - 1);
           
 //********************************************************************
 //                    Internal signals section
 //									(wire and reg)
 //********************************************************************
-//	wire	[NUM_BITS-1:00]	wvSumOut;
-	reg [1:0] state;
-	reg nxt_state;
-	reg orSerialShift;
-	reg orLoadParallel;
+	reg	[3:0]	state;
+	reg	[3:0]	next_state;
+	reg       	rTxSendPrev;
+	reg	[2:0] ovrTxPhase;
+	
 //********************************************************************
 //                    Assign logic section                                                                                                                                                                                  
 //********************************************************************
 //	assign oCout = wCout;
 
-assign oSerialShift	= 1'b0;
-assign oLoadParallel	= 1'b0;
-	
 //********************************************************************
-//                    Sequential logic section
-//	(registered output) Reg (left side) (blocking = and non blocking <=)
+//					                    FSM
+//								(State register PREOUTS)
 //********************************************************************
+// Single-press falling-edge detection (1 -> 0)
+	wire wTxTrigger = rTxSendPrev & (~inTXSEND);
 
+	always @(posedge iClk or negedge inRst) begin
+		if (!inRst) begin
+			rTxSendPrev <= 1'b1;
+		end else if (iEnable) begin
+			rTxSendPrev <= inTXSEND;
+		end
+	end
+	
     always @(posedge iClk, negedge inRst) 
 	 begin
         if (!inRst)
-            state <= stIdle; 
-        else
-            state <= nxt_state;
+            state <= IDLE; 
+        else if (iEnable)
+            state <= next_state;
     end
-	
+	 
 //********************************************************************
-//                    Combinatory logic section
-//********************************************************************
+//                    STATE SEQUENCE
+//********************************************************************	 
 	
-	always@(*) begin
+	always @(*) begin
 		next_state = state;
 
-		case(state)
-		
-			stIdle: begin
-				if 	(!iTXSEND) next_state = stLoadData;
-				else 	next_state = stIdle;
-			end// state_idle
+		case (state)
+			IDLE:if (wTxTrigger)		next_state = LOAD_DATA;
 
-			stLoadData: begin
-			
-			end// stLoadData
-			
-			stSendStart: begin
-			
-			end// stSendStart
-		
-			stWait: begin
-			
-			end// stWait
+			LOAD_DATA: 					next_state = SEND_START;
+			SEND_START: 
+			begin
+				if (iHit)				next_state = SHIFT_DATA; //The Wait state is repleced to hold until the hit is asserted and it waranty the start is corrrectly tx
+			end
 
-			stShift: begin
-			
-			end// stShift
-			
-			stSendParity: begin
-			
-			end// stSendParity
-			
-			// Recovery from illegal state
-			default:	nxt_state = stIdle;
-			
-		endcase	
-	end//always *
-	
+			// Shift data bits (and optional parity bit) on each baud tick
+			SHIFT_DATA: begin
+				if (iHit && (iShiftCount >= (LAST_BIT_IDX - 1))) begin
+					if (PARITY_EN)
+						next_state = SEND_PARITY;
+					else
+						next_state = SEND_STOP;
+				end
+			end
+
+			SEND_PARITY: begin
+				if (iHit)
+					next_state = SEND_STOP;
+			end
+
+			SEND_STOP: if (iHit)		next_state = IDLE;
+			default: 					next_state = IDLE;
+		endcase
+	end //always *
 
 //********************************************************************
 //                   State Register
 //********************************************************************
-	always @* begin
-		// Default for illegal state
-        dout = 6'bxxxxxx;
-		  
+always @(*) begin
+		orLoadParallel = 1'b0;
+		orSerialShift  = 1'b0;
+		orEnCnt        = 1'b0;
+		ornRstCnt      = 1'b1;
+		ovrTxPhase     = state;
+
 		case (state)
-			stIdle:    		
-				oLoadParallel = 1'b0;
-				oSerialShift =	1'b0;
-			stLoadData:    dout =6'd32;
-			stSendStart:	dout = 6'd12;
-			stWait:    		dout = 6'd9;
-			stShift:			dout = 6'd45;
-			stSendParity:	dout = 6'd32;
-			default:dout = 6'bxxxxxx;
+			IDLE: begin
+				ornRstCnt = 1'b0;
+			end
+
+			LOAD_DATA: begin
+				orLoadParallel = 1'b1;
+				ornRstCnt      = 1'b0;
+			end
+
+			SEND_START: begin
+				orEnCnt = 1'b1;
+				if (iHit)
+					orSerialShift = 1'b1;
+			end
+
+			SHIFT_DATA: begin
+				orEnCnt = 1'b1;
+				if (iHit)
+					orSerialShift = 1'b1;
+			end
+
+			SEND_PARITY: begin
+				orEnCnt = 1'b1;
+				if (iHit)
+					orSerialShift = 1'b1;
+			end
+
+			SEND_STOP: begin
+				orEnCnt = 1'b1;
+			end
+
+			default: begin
+				ovrTxPhase = IDLE;
+			end
 		endcase
-	end//always *
-	
+	end
+
 endmodule
-//********************************************************************
-//                    module instantiation section
-//********************************************************************
-
-//	mp_fadder #(.NUM_BITS(NUM_BITS))
-//	signedSub(
-//		.ivDataA(ivDataA),
-//		.ivDataB(~ivDataB),
-//		.iCin(1'b1),
-//		.ovpSumOut(wvSubOut)
-////		.oOvf(wOvf),
-////		.oNeg(wNegative)
-//	);
-
-//				if 		(!oLoadParallel && !oSerialShift && iShiftCount && nRst && !iEnable && iTXSEND) next_state = stLoadData;
-//				else if 	(!oLoadParallel && !oSerialShift && iShiftCount && nRst && !iEnable && !iTXSEND) next_state = stIdle;
-
-
-
-
-

@@ -259,30 +259,30 @@ mShiftReg #(
 
 // 1. RX Sample-Rate Prescaler (Generates wTickRx)
 mUnitCounter #(
-		.CNT_SIZE   ( N_PRESCALER           ),
-		.MAX_CNT    ( 13'd650       )  // AI: Changes RX oversampling from 3x to 8x (651 clocks per tick), allowing the FSM to align 3 majority-vote samples directly over the center of each bit (37.5%, 50%, 62.5%) instead of drifting into adjacent bits.
-) 		u_mPrescaler_ins_Rx (
-		.iClk       ( CLOCK_50              ),
-		.inRst      ( woQ_Btn[1] && wEnCntRx ),// Held at 0 in IDLE so first tick aligns with Start edge
-		.iEnable    ( wEnCntRx              ), // Enabled by mFSM_RxUART.orEnCnt
-		.iUpDown    ( 1'b1                  ),
-		.iLoadMode  ( 1'b0                  ),
-		.ivLoadData ( {N_PRESCALER{1'b0}}   ),
-		.ovCnt      (                       ),
-		.oMaxHit    ( wTickRx               )  // <-- Drives FSM, DataScreener, and Frame Counter
+    .CNT_SIZE   ( N_PRESCALER           ),
+    .MAX_CNT    ( 13'd650               )
+) u_mPrescaler_ins_Rx (
+    .iClk       ( CLOCK_50              ),
+    .inRst      ( woQ_Btn[1]            ), // Keep reset strictly on debounced reset button
+    .iEnable    ( wEnCntRx              ),
+    .iUpDown    ( 1'b1                  ),
+    .iLoadMode  ( !wEnCntRx             ), // Synchronously hold at 0 while IDLE
+    .ivLoadData ( {N_PRESCALER{1'b0}}   ),
+    .ovCnt      (                       ),
+    .oMaxHit    ( wTickRx               )
 );
 
 // 2. RX Sample Counter (Counts wTickRx pulses per state)
 mUnitCounter #(
     .CNT_SIZE   ( 6                     ),
-    .MAX_CNT    ( 6'd63                 )  // Let FSM reset via wRstCntRx rather than auto-wrapping
+    .MAX_CNT    ( 6'd63                 )
 ) u_mFrame_cnt_RX (
     .iClk       ( CLOCK_50              ),
-    .inRst      ( wRstCntRx             ), // Reset by FSM in IDLE and *_RST states
-    .iEnable    ( wTickRx               ), // Increments once per wTickRx pulse
+    .inRst      ( woQ_Btn[1]            ), // Keep reset strictly on debounced reset button
+    .iEnable    ( wTickRx               ),
     .iUpDown    ( 1'b1                  ),
-    .iLoadMode  ( 1'b0                  ),
-    .ivLoadData ( 5'd0                  ),
+    .iLoadMode  ( !wRstCntRx            ), // Synchronously clear in IDLE and *_RST states
+    .ivLoadData ( 6'd0                  ),
     .ovCnt      ( wvCntRx               ),
     .oMaxHit    (                       )
 );

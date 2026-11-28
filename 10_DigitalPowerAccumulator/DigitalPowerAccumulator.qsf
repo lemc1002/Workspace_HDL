@@ -65,8 +65,18 @@ set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
 # PIN ASSIGNMENT OF SLIDE SWITCHES
 
 #============================================================
+# UART
+#============================================================
+
+set_location_assignment PIN_W15 -to UART_TX
+set_location_assignment PIN_AK2 -to UART_RX
+
+
+#============================================================
 # ADC
 #============================================================
+
+
 #set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to ADC_SCLK
 #set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to ADC_DOUT
 #set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to ADC_DIN
@@ -76,6 +86,9 @@ set_location_assignment PIN_V23 -to ADC_DOUT
 set_location_assignment PIN_W22 -to ADC_DIN
 set_location_assignment PIN_Y21 -to ADC_CONVST
 
+
+
+#PIN ASSIGNMENTOF SW
 set_location_assignment PIN_AB30 -to SW[0]
 set_location_assignment PIN_Y27 -to SW[1]
 set_location_assignment PIN_AB28 -to SW[2]
@@ -159,6 +172,9 @@ set_location_assignment PIN_D25 -to HPS_CLOCK1_25
 set_location_assignment PIN_F25 -to HPS_CLOCK2_25
 
 set_global_assignment -name NUM_PARALLEL_PROCESSORS ALL
+set_global_assignment -name VERILOG_FILE ../mLib/mShiftReg.v
+set_global_assignment -name VERILOG_FILE ../mLib/mFSM_TxUART.v
+set_global_assignment -name VERILOG_FILE ../mLib/mDataFrameGenerator.v
 set_global_assignment -name VERILOG_FILE ../mLib/mux4to1.v
 set_global_assignment -name VERILOG_FILE ../mLib/mux2to1.v
 set_global_assignment -name VERILOG_FILE ../mLib/m_fadder.v
@@ -174,4 +190,5 @@ set_global_assignment -name VERILOG_FILE designFiles/topDigitalPowerAccumulator.
 set_global_assignment -name VERILOG_FILE ../mLib/mAdcReader.v
 set_global_assignment -name QIP_FILE pll_40mhz.qip
 set_global_assignment -name SIP_FILE pll_40mhz.sip
+set_global_assignment -name VERILOG_FILE ../mLib/mUartPktSequencer.v
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

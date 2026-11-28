@@ -3,10 +3,10 @@ module DigitalPowerAccumulator #(
     parameter OUT_BITS     = 24,
     parameter TRUNC        = 4,
     parameter NUM_DISP     = 5,
-    // UART TX Parameters (40 MHz clock domain)
-    parameter BAUDRATE     = 9600,
-    parameter PRESCALER    = 4167,      // 40_000_000 / 9_600 = 4166.67
-    parameter N_PRESCALER  = 13,        // ceil(log2(4167)) = 13 bits
+// UART TX Parameters (40 MHz clock domain)
+    parameter BAUDRATE     = 115200,
+    parameter PRESCALER    = 346,       // 40_000_000 / 115_200 - 1 = 346.22 -> 115,274 bps
+    parameter N_PRESCALER  = 13,        // ceil(log2(347)) = 13 bits
     parameter DATA_FRAME   = 4'd10,     // 1 start + 8 data + 1 stop
     parameter N_DATA_FRAME = 4'd4,
     parameter DATA_WIDTH   = 8'h8,
@@ -86,7 +86,9 @@ wire [DATA_FRAME-1:0]       wvParallelData;
 //********************************************************************
 //                    Continuous Assignment
 //********************************************************************
-assign nRst_40m = woQ_Btn[1] & pll_locked;
+assign nRst_40m = KEY[1] & pll_locked;
+// KEY[1] is active-low (1 when released, 0 when pressed)
+// mdebouncer outputs active-high (0 when released, 1 when pressed)
 
 assign HEX0 = wvHex0;
 assign HEX1 = wvHex1;
@@ -96,7 +98,9 @@ assign HEX4 = wvHex4;
 assign HEX5 = 7'b111_1111;      // Unused (active-low off)
 
 assign LEDR[3:0] = {alu_zero, alu_neg, alu_ovf, alu_cout};
-assign LEDR[6:4] = 3'b000;
+assign LEDR[4]   = 1'b0;
+assign LEDR[5]   = SW[7];       // Debug mode status (1 = dummy P = 1 mW)
+assign LEDR[6]   = SW[8];       // Continuous UART streaming status
 assign LEDR[7]   = wTxBusy;     // Indicates active UART transmission
 assign LEDR[8]   = SW[9];       // ALU Enable status
 assign LEDR[9]   = pll_locked;  // 40 MHz PLL lock status
@@ -116,8 +120,8 @@ pll_40mhz u_pll_40mhz (
 mdebouncer #(
     .BTNS (4)
 ) u_mdebouncer (
-    .iClk    (clk_40m),
-    .inRst   (KEY[1] & pll_locked),
+    .iClk    (CLOCK_50),
+    .inRst   (KEY[1]),
     .iEnable (wEnable),
     .iBtnA   (KEY[3:0]),
     .oQ_Btn  (woQ_Btn)
@@ -172,17 +176,40 @@ m7SegDisp m7segH  (.ivSeg(wvBCD[11:8]),  .ov7Seg(wvHex2));
 m7SegDisp m7segT  (.ivSeg(wvBCD[15:12]), .ov7Seg(wvHex3));
 m7SegDisp m7segTT (.ivSeg(wvBCD[19:16]), .ov7Seg(wvHex4));
 
-// 6. 3-Byte UART Packet Sequencer (40 MHz domain)
-mUartPktSequencer u_mUartPktSequencer (
+//// 6. 3-Byte UART Packet Sequencer (40 MHz domain)
+//mUartPktSequencer u_mUartPktSequencer (
+//    .iClk         (clk_40m),
+//    .inRst        (nRst_40m),
+//    .iEnable      (wEnable),
+//    .inSendBtn    (woQ_Btn[0]),
+//    .ivData24     (alu_out),
+//    .iTxBusy      (wTxBusy),
+//    .ovTxByte     (wvTxByte),
+//    .ornTxTrigger (wAutoTxTrigger)
+//);
+
+// Debug Mux: SW[7] = 1 injects dummy Power = 1 mW (17'd1) into the 4-byte packet stream
+wire [16:0] wvPowerMux = SW[7] ? 17'd1 : alu_out[16:0];
+
+
+// 6. 4-Byte Framed UART Packet Sequencer (40 MHz domain)
+mUartPktSequencer #(
+    .SAMPLE_DIV (16'd50)          // ~1,010 frames/sec at 115200 baud
+) u_mUartPktSequencer (
     .iClk         (clk_40m),
     .inRst        (nRst_40m),
     .iEnable      (wEnable),
+    .iAutoStream  (SW[8]),        // SW[8]=1: Continuous scope stream; SW[8]=0: KEY[0] single-shot
+    .iDataValid   (alu_valid),
     .inSendBtn    (woQ_Btn[0]),
-    .ivData24     (alu_out),
+    .ivPower17    (wvPowerMux),   // Sends 17'd1 when SW[7]=1, live ALU power when SW[7]=0
     .iTxBusy      (wTxBusy),
     .ovTxByte     (wvTxByte),
     .ornTxTrigger (wAutoTxTrigger)
 );
+
+
+
 
 // 7. UART Transmitter Pipeline (40 MHz domain)
 mFSM_TxUART #(

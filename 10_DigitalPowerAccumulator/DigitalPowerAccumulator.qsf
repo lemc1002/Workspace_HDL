@@ -65,8 +65,18 @@ set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
 # PIN ASSIGNMENT OF SLIDE SWITCHES
 
 #============================================================
+# UART
+#============================================================
+
+set_location_assignment PIN_W15 -to UART_TX
+set_location_assignment PIN_AK2 -to UART_RX
+
+
+#============================================================
 # ADC
 #============================================================
+
+
 #set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to ADC_SCLK
 #set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to ADC_DOUT
 #set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to ADC_DIN
@@ -76,6 +86,9 @@ set_location_assignment PIN_V23 -to ADC_DOUT
 set_location_assignment PIN_W22 -to ADC_DIN
 set_location_assignment PIN_Y21 -to ADC_CONVST
 
+
+
+#PIN ASSIGNMENTOF SW
 set_location_assignment PIN_AB30 -to SW[0]
 set_location_assignment PIN_Y27 -to SW[1]
 set_location_assignment PIN_AB28 -to SW[2]

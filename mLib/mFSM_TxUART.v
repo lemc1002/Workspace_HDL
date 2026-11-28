@@ -1,30 +1,26 @@
 module mFSM_TxUART
 #(
 	parameter 	DATA_FRAME 		= 8'd10,
-	parameter 	DATA_WIDTH 		= 8'h8, 	//only the DATA
-	parameter	PARITY_EN		= 1'b1	//	1 = Include parity, 0 = parity off.
+	parameter 	DATA_WIDTH 		= 8'h8, 	// Only the DATA
+	parameter	PARITY_EN		= 1'b1	// 1 = Include parity, 0 = parity off.
 )
 (
 	input 				iClk,
 	input 				inRst,
-	input					iEnable,
-	input					iHit,
-	input					inTXSEND,		//activeLow
-	input			[3:0]	iShiftCount,	//MAX 4bits (16data)
+	input				iEnable,
+	input				iHit,
+	input				inTXSEND,		// Active-low trigger
+	input		[3:0]	iShiftCount,	// MAX 4 bits (16 data)
 	
 	output reg			orSerialShift,
 	output reg			orLoadParallel,
 	output reg			orEnCnt,
-	output reg			ornRstCnt
+	output reg			ornRstCnt,
+	output wire			oBusy			// High whenever FSM is actively transmitting
 );
+
 //********************************************************************
-//        		      	Include section
-//********************************************************************
-	
-	
-//********************************************************************
-//                    	defines section
-//								 local param
+//                    	Defines section
 //********************************************************************
 	localparam [2:0] 		IDLE        	= 3'd0;
 	localparam [2:0] 		LOAD_DATA   	= 3'd1;
@@ -36,23 +32,20 @@ module mFSM_TxUART
           
 //********************************************************************
 //                    Internal signals section
-//									(wire and reg)
 //********************************************************************
-	reg	[3:0]	state;
-	reg	[3:0]	next_state;
+	reg	[2:0]	state;
+	reg	[2:0]	next_state;
 	reg       	rTxSendPrev;
-	reg	[2:0] ovrTxPhase;
-	
+
 //********************************************************************
-//                    Assign logic section                                                                                                                                                                                  
+//                    Assign logic section
 //********************************************************************
-//	assign oCout = wCout;
+	assign oBusy = (state != IDLE);
 
 //********************************************************************
 //					                    FSM
-//								(State register PREOUTS)
 //********************************************************************
-// Single-press falling-edge detection (1 -> 0)
+	// Single-press falling-edge detection (1 -> 0)
 	wire wTxTrigger = rTxSendPrev & (~inTXSEND);
 
 	always @(posedge iClk or negedge inRst) begin
@@ -63,28 +56,32 @@ module mFSM_TxUART
 		end
 	end
 	
-    always @(posedge iClk, negedge inRst) 
-	 begin
-        if (!inRst)
-            state <= IDLE; 
-        else if (iEnable)
-            state <= next_state;
-    end
+	always @(posedge iClk or negedge inRst) begin
+		if (!inRst)
+			state <= IDLE; 
+		else if (iEnable)
+			state <= next_state;
+	end
 	 
 //********************************************************************
 //                    STATE SEQUENCE
 //********************************************************************	 
-	
 	always @(*) begin
 		next_state = state;
 
 		case (state)
-			IDLE:if (wTxTrigger)		next_state = LOAD_DATA;
+			IDLE: begin
+				if (wTxTrigger)
+					next_state = LOAD_DATA;
+			end
 
-			LOAD_DATA: 					next_state = SEND_START;
-			SEND_START: 
-			begin
-				if (iHit)				next_state = SHIFT_DATA; //The Wait state is repleced to hold until the hit is asserted and it waranty the start is corrrectly tx
+			LOAD_DATA: begin
+				next_state = SEND_START;
+			end
+
+			SEND_START: begin
+				if (iHit)
+					next_state = SHIFT_DATA;
 			end
 
 			// Shift data bits (and optional parity bit) on each baud tick
@@ -102,20 +99,23 @@ module mFSM_TxUART
 					next_state = SEND_STOP;
 			end
 
-			SEND_STOP: if (iHit)		next_state = IDLE;
-			default: 					next_state = IDLE;
+			SEND_STOP: begin
+				if (iHit)
+					next_state = IDLE;
+			end
+
+			default: next_state = IDLE;
 		endcase
-	end //always *
+	end
 
 //********************************************************************
-//                   State Register
+//                   Output Decode
 //********************************************************************
-always @(*) begin
+	always @(*) begin
 		orLoadParallel = 1'b0;
 		orSerialShift  = 1'b0;
 		orEnCnt        = 1'b0;
 		ornRstCnt      = 1'b1;
-		ovrTxPhase     = state;
 
 		case (state)
 			IDLE: begin
@@ -150,7 +150,7 @@ always @(*) begin
 			end
 
 			default: begin
-				ovrTxPhase = IDLE;
+				ornRstCnt = 1'b0;
 			end
 		endcase
 	end

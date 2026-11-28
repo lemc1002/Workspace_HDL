@@ -169,6 +169,13 @@ bin2bcd #(
     .ivBinary (alu_out[16:0]),
     .ovBCD    (wvBCD)
 );
+//bin2bcd #(
+//    .NUM_DIGITS (NUM_DISP),
+//    .NUM_BITS   (17)
+//) mAritmetic (
+//    .ivBinary ({5'd0, adc_ch0}),
+//    .ovBCD    (wvBCD)
+//);
 
 m7SegDisp m7segU  (.ivSeg(wvBCD[3:0]),   .ov7Seg(wvHex0));
 m7SegDisp m7segD  (.ivSeg(wvBCD[7:4]),   .ov7Seg(wvHex1));

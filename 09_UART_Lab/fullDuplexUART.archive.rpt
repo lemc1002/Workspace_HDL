@@ -1,0 +1,97 @@
+Archive Project report for fullDuplexUART
+Sun Nov 29 21:29:03 2026
+Quartus Prime Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+
+
+---------------------
+; Table of Contents ;
+---------------------
+  1. Legal Notice
+  2. Archive Project Summary
+  3. Archive Project Messages
+  4. Files Archived
+
+
+
+----------------
+; Legal Notice ;
+----------------
+Copyright (C) 2025  Altera Corporation. All rights reserved.
+Your use of Altera Corporation's design tools, logic functions 
+and other software and tools, and any partner logic 
+functions, and any output files from any of the foregoing 
+(including device programming or simulation files), and any 
+associated documentation or information are expressly subject 
+to the terms and conditions of the Altera Program License 
+Subscription Agreement, the Altera Quartus Prime License Agreement,
+the Altera IP License Agreement, or other applicable license
+agreement, including, without limitation, that your use is for
+the sole purpose of programming logic devices manufactured by
+Altera and sold by Altera or its authorized distributors.  Please
+refer to the Altera Software License Subscription Agreements 
+on the Quartus Prime software download page.
+
+
+
++----------------------------------------------------------------+
+; Archive Project Summary                                        ;
++------------------------+---------------------------------------+
+; Archive Project Status ; Successful - Sun Nov 29 21:29:03 2026 ;
+; Revision Name          ; fullDuplexUART                        ;
+; Top-level Entity Name  ; topFullDuplexUART                     ;
+; Family                 ; Cyclone V                             ;
++------------------------+---------------------------------------+
+
+
++--------------------------+
+; Archive Project Messages ;
++--------------------------+
+Info: File Set 'Custom' contains:
+    Info: Programming output files
+    Info: Automatically detected source files
+    Info: Project source and settings files
+Warning: Hierarchical Platform Designer systems and custom IP components(_hw.tcl and associated files) are not archived by the Quartus Archiver
+Info: Archive will store files relative to the closest common parent directory
+Info (13213): Using common directory C:/Workspace/Workspace_HDL/09_UART_Lab/
+Info: ----------------------------------------------------------
+Info: ----------------------------------------------------------
+Info: Generated archive 'C:/Workspace/Workspace_HDL/09_UART_Lab/fullDuplexUART.qar'
+Info: ----------------------------------------------------------
+Info: ----------------------------------------------------------
+Info: Generated report 'fullDuplexUART.archive.rpt'
+Info (23030): Evaluation of Tcl script c:/altera_lite/25.1std/quartus/common/tcl/apps/qpm/qar.tcl was successful
+Info: Quartus Prime Shell was successful. 0 errors, 2 warnings
+    Info: Peak virtual memory: 4884 megabytes
+    Info: Processing ended: Sun Nov 29 21:29:03 2026
+    Info: Elapsed time: 00:00:05
+    Info: Total CPU time (on all processors): 00:00:02
+
+
++--------------------------------------------------------------+
+; Files Archived                                               ;
++--------------------------------------------------------------+
+; File Name                                                    ;
++--------------------------------------------------------------+
+; c:/altera_lite/25.1std/quartus/bin64/assignment_defaults.qdf ;
+; designFiles/m_7SegDisp.v                                     ;
+; designFiles/mbin2bcd.v                                       ;
+; designFiles/mDataFrameGenerator.v                            ;
+; designFiles/mDataScreener.v                                  ;
+; designFiles/mdebouncer.v                                     ;
+; designFiles/mFSM_RxUART.v                                    ;
+; designFiles/mFSM_TxUART.v                                    ;
+; designFiles/mShiftReg.v                                      ;
+; designFiles/mUnitCounter.v                                   ;
+; designFiles/sysdefines_lab.vh                                ;
+; designFiles/tb_mShiftReg.v                                   ;
+; designFiles/tb_topFullDuplexUART.v                           ;
+; designFiles/tbFSM_TxUART.v                                   ;
+; designFiles/topFullDuplexUART.v                              ;
+; fullDuplexUART.qpf                                           ;
+; fullDuplexUART.qsf                                           ;
+; output_files/fullDuplexUART.jdi                              ;
+; output_files/fullDuplexUART.sld                              ;
+; output_files/fullDuplexUART.sof                              ;
++--------------------------------------------------------------+
+
+

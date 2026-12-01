@@ -1,0 +1,31 @@
+Quartus Prime Archive log --	C:/Workspace/Workspace_HDL/09_UART_Lab/fullDuplexUART.qarlog
+
+Archive:	C:/Workspace/Workspace_HDL/09_UART_Lab/fullDuplexUART.qar
+Date:		Sun Nov 29 21:29:03 2026
+Quartus Prime		25.1std.0 Build 1129 10/21/2025 SC Lite Edition
+
+	=========== Files Selected: ===========
+C:/Workspace/Workspace_HDL/09_UART_Lab/designFiles/mDataFrameGenerator.v
+C:/Workspace/Workspace_HDL/09_UART_Lab/designFiles/mDataScreener.v
+C:/Workspace/Workspace_HDL/09_UART_Lab/designFiles/mFSM_RxUART.v
+C:/Workspace/Workspace_HDL/09_UART_Lab/designFiles/mFSM_TxUART.v
+C:/Workspace/Workspace_HDL/09_UART_Lab/designFiles/mShiftReg.v
+C:/Workspace/Workspace_HDL/09_UART_Lab/designFiles/mUnitCounter.v
+C:/Workspace/Workspace_HDL/09_UART_Lab/designFiles/m_7SegDisp.v
+C:/Workspace/Workspace_HDL/09_UART_Lab/designFiles/mbin2bcd.v
+C:/Workspace/Workspace_HDL/09_UART_Lab/designFiles/mdebouncer.v
+C:/Workspace/Workspace_HDL/09_UART_Lab/designFiles/sysdefines_lab.vh
+C:/Workspace/Workspace_HDL/09_UART_Lab/designFiles/tbFSM_TxUART.v
+C:/Workspace/Workspace_HDL/09_UART_Lab/designFiles/tb_mShiftReg.v
+C:/Workspace/Workspace_HDL/09_UART_Lab/designFiles/tb_topFullDuplexUART.v
+C:/Workspace/Workspace_HDL/09_UART_Lab/designFiles/topFullDuplexUART.v
+C:/Workspace/Workspace_HDL/09_UART_Lab/fullDuplexUART.qpf
+C:/Workspace/Workspace_HDL/09_UART_Lab/fullDuplexUART.qsf
+C:/Workspace/Workspace_HDL/09_UART_Lab/output_files/fullDuplexUART.jdi
+C:/Workspace/Workspace_HDL/09_UART_Lab/output_files/fullDuplexUART.sld
+C:/Workspace/Workspace_HDL/09_UART_Lab/output_files/fullDuplexUART.sof
+c:/altera_lite/25.1std/quartus/bin64/assignment_defaults.qdf
+	======= Total: 20 files to archive =======
+
+	================ Status: ===============
+All files archived successfully.
